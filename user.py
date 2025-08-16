@@ -37,19 +37,19 @@ class User(ABC):
     def get_borrowing_period(self):
         pass
 
-    def borrow_book(self, title):
+    def borrow_book(self, book):
         if len(self.borrowed_books) >= self.get_borrowing_limit():
             raise ValueError(f"you have already borrowed max books")
-        elif title in self.borrowed_books:
-            raise ValueError(f"{title} book is already borrowed by you")
+        elif book in self.borrowed_books:
+            raise ValueError(f"book with title - {book.title} is already borrowed by you")
         else:
-            self.borrowed_books.append(title)
+            self.borrowed_books.append(book)
             return True
         
-    def return_book(self, title):
-        if title not in self.borrowed_books:
-            raise ValueError(f"{title} book is not borrowede to return")
-        self.borrowed_books.remove(title)
+    def return_book(self, book):
+        if book not in self.borrowed_books:
+            raise ValueError(f"{book.title} book is not borrowede to return")
+        self.borrowed_books.remove(book)
       
     def __str__(self):
         return f"user-details: name - {self.name}, email - {self.email}, borrowed books - {len(self.borrowed_books)}"
@@ -82,3 +82,19 @@ class StudentUser(User):
     
     def get_borrowing_period(self):
         return 21
+    
+
+class UserFactory:
+    user_types = {
+            "regular" : RegularUser,
+            "premium" : PremiumUser,
+            "student" : StudentUser
+        }
+    
+    @classmethod
+    def get_user_class(cls, user_type):
+        if user_type not in cls.user_types:
+            raise ValueError(f"invalid user type: {user_type} \navailable user types - {cls.user_types.keys()}")     
+        return cls.user_types[user_type]
+        
+        

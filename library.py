@@ -1,4 +1,4 @@
-from user import RegularUser, PremiumUser, StudentUser
+from user import UserFactory
 
 class Library:
 
@@ -31,19 +31,9 @@ class Library:
     def add_user(self, user_type, name, email, **kwargs):
         if name in self.user_data.values():
             raise ValueError(f"{name} already presents in library")
-        
-        user_types = {
-            "regular" : RegularUser,
-            "premium" : PremiumUser,
-            "student" : StudentUser
-        }
-
-        if user_type not in user_types:
-            print(f"invalid user type: {user_type}")
-            print(f"available user types - {user_types.keys()}")
 
         try:
-            user_class = user_types[user_type]
+            user_class = UserFactory.get_user_class(user_type)
             user  = user_class(name, email, **kwargs)
             self.user_data[user.name] = user
             print(f"{user.name} has been added successfully")
@@ -60,33 +50,33 @@ class Library:
         del self.user_data[user.name]
         print(f"{user.name} has been removed successfully")
     
-    def borrow_book(self, user_name, book_title):
-        if user_name not in self.user_data:
-            print(f"user - {user_name} not present")
+    def borrow_book(self, user_id, isbn):
+        if user_id not in self.user_data:
+            print(f"user with user id {user_id} not present")
 
-        if book_title not in self.book_data:
-            print(f"{book_title} book doesn't exist")
+        if isbn not in self.book_data:
+            print(f"book with isbn - {isbn} doesn't exist")
 
-        user = self.user_data[user_name]
-        book = self.book_data[book_title]
+        user = self.user_data[user_id]
+        book = self.book_data[isbn]
         
         try:
             due_days = user.get_borrowing_period()
             book.borrow_book(due_days)
-            user.borrow_book(book_title)
-            print(f"{book_title} book is borrowed successfully")
+            user.borrow_book(book)
+            print(f"book with isbn - {isbn} has been borrowed successfully")
         except Exception as e:
             print(f"failed to borrow book - {e}")
 
-    def return_book(self, user_name, book_title):
-        if user_name not in self.user_data:
-            print(f"user - {user_name} not present")
+    def return_book(self, user_id, isbn):
+        if user_id not in self.user_data:
+            print(f"user with user id - {user_id} not present")
 
-        if book_title not in self.book_data:
-            print(f"{book_title} book doesn't exist")
+        if isbn not in self.book_data:
+            print(f"book with isbn  - {isbn} doesn't exist")
 
-        user = self.user_data[user_name]
-        book = self.book_data[book_title]
+        user = self.user_data[user_id]
+        book = self.book_data[isbn]
 
         # if book.available_status:
         #     print(f"{book_title} book is not borrowed")
@@ -94,11 +84,11 @@ class Library:
         try:
             was_overdue = book.is_overdue()
             book.return_book()
-            user.return_book(book_title)
+            user.return_book(book)
             if was_overdue:
-                print(f"{book_title} book has been returned successfully but it was overdue")
+                print(f"book with isbn - {isbn} has been returned successfully but it was overdue")
             else:
-                print(f"{book_title} book has been returned successfully on time")
+                print(f"book with isbn - {isbn} has been returned successfully on time")
         except Exception as e:
             print(f"returning book failed - {e}")
 
