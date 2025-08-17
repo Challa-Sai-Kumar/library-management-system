@@ -3,7 +3,7 @@ import random
 
 class User(ABC):
     __user_id_list = set()
-    def __init__(self, name, email):
+    def __init__(self, name, email, **kwargs):
         if len(name) == 0:
             raise ValueError("provide valid name")
         if not User.valid_email(email):
@@ -73,9 +73,9 @@ class PremiumUser(User):
     
 class StudentUser(User):
 
-    def __init__(self, name, email, student_id):
+    def __init__(self, name, email, **kwargs):
         super().__init__(name, email)
-        self.student_id = student_id
+        self.student_id = kwargs.get("student_id", None)
 
     def get_borrowing_limit(self):
         return 15
@@ -85,16 +85,30 @@ class StudentUser(User):
     
 
 class UserFactory:
-    user_types = {
-            "regular" : RegularUser,
-            "premium" : PremiumUser,
-            "student" : StudentUser
-        }
-    
+
     @classmethod
-    def get_user_class(cls, user_type):
-        if user_type not in cls.user_types:
-            raise ValueError(f"invalid user type: {user_type} \navailable user types - {cls.user_types.keys()}")     
-        return cls.user_types[user_type]
+    def create_user(cls, user_type, name, email, **kwargs):
+
+        if user_type == "regular":
+            return RegularUser(name, email, **kwargs)
+        elif user_type == "premium":
+            return PremiumUser(name, email, **kwargs)
+        elif user_type == "student":
+            return StudentUser(name, email, **kwargs)
+        else:
+            raise ValueError("invalid user type")
+        
+
+    # user_types = {
+    #         "regular" : RegularUser,
+    #         "premium" : PremiumUser,
+    #         "student" : StudentUser
+    #     }
+    
+    # @classmethod
+    # def get_user_class(cls, user_type):
+    #     if user_type not in cls.user_types:
+    #         raise ValueError(f"invalid user type: {user_type} \navailable user types - {cls.user_types.keys()}")     
+    #     return cls.user_types[user_type]
         
         

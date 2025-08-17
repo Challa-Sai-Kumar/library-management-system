@@ -33,8 +33,7 @@ class Library:
             raise ValueError(f"{name} already presents in library")
 
         try:
-            user_class = UserFactory.get_user_class(user_type)
-            user  = user_class(name, email, **kwargs)
+            user = UserFactory.create_user(user_type, name, email, **kwargs)
             self.user_data[user.name] = user
             print(f"{user.name} has been added successfully")
         except ValueError as e:
